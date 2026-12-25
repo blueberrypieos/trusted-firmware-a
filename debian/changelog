@@ -1,3 +1,9 @@
+trusted-firmware-a (2.15.0+ds2-1) blueberry-pie-os; urgency=medium
+
+  * BL31 for the Allwinner H616, H618 and H700, in tf-a-h616.
+
+ -- Maxwell <maxwell@blueberrypieos.com>  Thu, 03 Dec 2026 21:02:12 +0000
+
 trusted-firmware-a (2.15.0+ds1-1) blueberry-pie-os; urgency=medium
 
   * Trusted Firmware-A 2.15.0, with BL31 for the RK3566 and RK3568.

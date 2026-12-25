@@ -18,12 +18,22 @@ Files-Included:
  common/backtrace/backtrace.mk
  common/bl_common.c
  common/desc_image_load.c
+ common/fdt_fixup.c
+ common/fdt_wrappers.c
  common/runtime_svc.c
  common/smc_validation.c
  common/tf_log.c
  docs/license.rst
- drivers/arm/cci/cci.c
+ drivers/allwinner/axp/axp805.c
+ drivers/allwinner/axp/common.c
+ drivers/allwinner/sunxi_rsb.c
+ drivers/arm/cci/*
  drivers/arm/gic/common/gic_common_private.h
+ drivers/arm/gic/v2/gicdv2_helpers.c
+ drivers/arm/gic/v2/gicv2.mk
+ drivers/arm/gic/v2/gicv2_helpers.c
+ drivers/arm/gic/v2/gicv2_main.c
+ drivers/arm/gic/v2/gicv2_private.h
  drivers/arm/gic/v3/arm_gicv3_common.c
  drivers/arm/gic/v3/gic-x00.c
  drivers/arm/gic/v3/gicdv3_helpers.c
@@ -33,8 +43,8 @@ Files-Included:
  drivers/arm/gic/v3/gicv3_main.c
  drivers/arm/gic/v3/gicv3_private.h
  drivers/console/multi_console.c
- drivers/delay_timer/delay_timer.c
- drivers/delay_timer/generic_delay_timer.c
+ drivers/delay_timer/*
+ drivers/mentor/*
  drivers/scmi-msg/base.c
  drivers/scmi-msg/base.h
  drivers/scmi-msg/clock.c
@@ -46,20 +56,9 @@ Files-Included:
  drivers/scmi-msg/reset_domain.h
  drivers/scmi-msg/sensor.h
  drivers/scmi-msg/smt.c
- drivers/ti/uart/aarch64/16550_console.S
- include/arch/aarch64/arch.h
- include/arch/aarch64/arch_features.h
- include/arch/aarch64/arch_helpers.h
- include/arch/aarch64/asm_macros.S
- include/arch/aarch64/assert_macros.S
- include/arch/aarch64/console_macros.S
- include/arch/aarch64/el3_common_macros.S
- include/arch/aarch64/smccc_helpers.h
- include/bl31/bl31.h
- include/bl31/ea_handle.h
- include/bl31/ehf.h
- include/bl31/interrupt_mgmt.h
- include/bl31/sync_handle.h
+ drivers/ti/uart/aarch64/*
+ include/arch/aarch64/*
+ include/bl31/*
  include/common/asm_macros_common.S
  include/common/bl_common.h
  include/common/bl_common.ld.h
@@ -67,6 +66,8 @@ Files-Included:
  include/common/debug.h
  include/common/desc_image_load.h
  include/common/ep_info.h
+ include/common/fdt_fixup.h
+ include/common/fdt_wrappers.h
  include/common/feat_detect.h
  include/common/interrupt_props.h
  include/common/param_header.h
@@ -74,6 +75,8 @@ Files-Included:
  include/common/sha_common_macros.h
  include/common/smc_validation_framework.h
  include/common/tbbr/tbbr_img_def.h
+ include/common/uuid.h
+ include/drivers/allwinner/*
  include/drivers/arm/arm_gicv3_common.h
  include/drivers/arm/cci.h
  include/drivers/arm/dsu.h
@@ -92,19 +95,16 @@ Files-Included:
  include/drivers/generic_delay_timer.h
  include/drivers/gpio.h
  include/drivers/io/io_storage.h
+ include/drivers/mentor/*
  include/drivers/scmi-msg.h
  include/drivers/scmi.h
- include/drivers/ti/uart/uart_16550.h
- include/export/common/bl_common_exp.h
- include/export/common/ep_info_exp.h
- include/export/common/param_header_exp.h
- include/export/common/tbbr/tbbr_img_def_exp.h
- include/export/drivers/gpio_exp.h
- include/export/lib/bl_aux_params/bl_aux_params_exp.h
- include/export/lib/utils_def_exp.h
- include/export/plat/rockchip/common/plat_params_exp.h
+ include/drivers/ti/*
+ include/export/common/*
+ include/export/drivers/*
+ include/export/lib/*
+ include/export/plat/rockchip/*
  include/lib/bakery_lock.h
- include/lib/bl_aux_params/bl_aux_params.h
+ include/lib/bl_aux_params/*
  include/lib/bootmarker_capture.h
  include/lib/cassert.h
  include/lib/coreboot.h
@@ -135,7 +135,7 @@ Files-Included:
  include/lib/cpus/aarch64/wa_cve_2025_0647_cpprctx.h
  include/lib/cpus/cpu_ops.h
  include/lib/cpus/errata.h
- include/lib/el3_runtime/aarch64/context.h
+ include/lib/el3_runtime/aarch64/*
  include/lib/el3_runtime/context_debug.h
  include/lib/el3_runtime/context_el1.h
  include/lib/el3_runtime/context_mgmt.h
@@ -143,26 +143,8 @@ Files-Included:
  include/lib/el3_runtime/pubsub.h
  include/lib/el3_runtime/pubsub_events.h
  include/lib/el3_runtime/simd_ctx.h
- include/lib/extensions/amu.h
- include/lib/extensions/brbe.h
- include/lib/extensions/cpa2.h
- include/lib/extensions/debug_v8p9.h
- include/lib/extensions/fgt2.h
- include/lib/extensions/idte3.h
- include/lib/extensions/mpam.h
- include/lib/extensions/pauth.h
- include/lib/extensions/pmuv3.h
- include/lib/extensions/ras.h
- include/lib/extensions/ras_arch.h
- include/lib/extensions/sme.h
- include/lib/extensions/spe.h
- include/lib/extensions/sve.h
- include/lib/extensions/sys_reg_trace.h
- include/lib/extensions/sysreg128.h
- include/lib/extensions/tcr2.h
- include/lib/extensions/trbe.h
- include/lib/extensions/trf.h
- include/lib/gpt_rme/gpt_rme.h
+ include/lib/extensions/*
+ include/lib/gpt_rme/*
  include/lib/libc/aarch64/float.h
  include/lib/libc/aarch64/inttypes_.h
  include/lib/libc/aarch64/limits_.h
@@ -184,28 +166,26 @@ Files-Included:
  include/lib/libc/stdlib.h
  include/lib/libc/string.h
  include/lib/libc/string_private.h
- include/lib/libc/sys/cdefs.h
+ include/lib/libc/sys/*
  include/lib/mmio.h
- include/lib/per_cpu/per_cpu.h
- include/lib/per_cpu/per_cpu_defs.h
- include/lib/per_cpu/per_cpu_macros.S
- include/lib/pmf/aarch64/pmf_asm_macros.S
+ include/lib/per_cpu/*
+ include/lib/pmf/aarch64/*
  include/lib/pmf/pmf.h
  include/lib/pmf/pmf_helpers.h
- include/lib/psci/psci.h
- include/lib/psci/psci_lib.h
+ include/lib/psci/*
  include/lib/runtime_instr.h
  include/lib/smccc.h
  include/lib/spinlock.h
  include/lib/utils.h
  include/lib/utils_def.h
- include/lib/xlat_tables/aarch64/xlat_tables_aarch64.h
+ include/lib/xlat_tables/aarch64/*
  include/lib/xlat_tables/xlat_mmu_helpers.h
  include/lib/xlat_tables/xlat_tables_arch.h
  include/lib/xlat_tables/xlat_tables_compat.h
  include/lib/xlat_tables/xlat_tables_defs.h
  include/lib/xlat_tables/xlat_tables_v2.h
  include/lib/xlat_tables/xlat_tables_v2_helpers.h
+ include/plat/arm/common/aarch64/arm_macros.S
  include/plat/common/common_def.h
  include/plat/common/platform.h
  include/services/arm_arch_svc.h
@@ -229,7 +209,7 @@ Files-Included:
  include/tools_share/uuid.h
  lib/aarch64/cache_helpers.S
  lib/aarch64/misc_helpers.S
- lib/bl_aux_params/bl_aux_params.c
+ lib/bl_aux_params/*
  lib/compiler-rt/builtins/int_endianness.h
  lib/compiler-rt/builtins/int_lib.h
  lib/compiler-rt/builtins/int_types.h
@@ -238,6 +218,7 @@ Files-Included:
  lib/compiler-rt/builtins/popcountsi2.c
  lib/compiler-rt/compiler-rt.mk
  lib/coreboot/coreboot.mk
+ lib/cpus/aarch64/cortex_a53.S
  lib/cpus/aarch64/cortex_a55.S
  lib/cpus/aarch64/cpu_helpers.S
  lib/cpus/aarch64/wa_cve_2017_5715_bpiall.S
@@ -252,9 +233,9 @@ Files-Included:
  lib/el3_runtime/cpu_data_array.c
  lib/el3_runtime/simd_ctx.c
  lib/extensions/amu/amu.mk
- lib/extensions/mpam/mpam.c
- lib/extensions/pmuv3/aarch64/pmuv3.c
- lib/extensions/spe/spe.c
+ lib/extensions/mpam/*
+ lib/extensions/pmuv3/aarch64/*
+ lib/extensions/spe/*
  lib/libc/aarch64/setjmp.S
  lib/libc/abort.c
  lib/libc/assert.c
@@ -304,11 +285,10 @@ Files-Included:
  lib/libfdt/libfdt.mk
  lib/libfdt/libfdt_env.h
  lib/libfdt/libfdt_internal.h
- lib/locks/bakery/bakery_lock_normal.c
- lib/locks/exclusive/aarch64/spinlock.c
- lib/per_cpu/aarch64/per_cpu_asm.S
- lib/per_cpu/per_cpu.c
- lib/psci/aarch64/psci_helpers.S
+ lib/locks/bakery/*
+ lib/locks/exclusive/aarch64/*
+ lib/per_cpu/*
+ lib/psci/aarch64/*
  lib/psci/psci_common.c
  lib/psci/psci_lib.mk
  lib/psci/psci_main.c
@@ -320,8 +300,7 @@ Files-Included:
  lib/psci/psci_suspend.c
  lib/psci/psci_system_off.c
  lib/stack_protector/stack_protector.mk
- lib/xlat_tables_v2/aarch64/enable_mmu.S
- lib/xlat_tables_v2/aarch64/xlat_tables_arch.c
+ lib/xlat_tables_v2/aarch64/*
  lib/xlat_tables_v2/xlat_tables.mk
  lib/xlat_tables_v2/xlat_tables_context.c
  lib/xlat_tables_v2/xlat_tables_core.c
@@ -338,25 +317,38 @@ Files-Included:
  make_helpers/march.mk
  make_helpers/plat_helpers.mk
  make_helpers/toolchain.mk
- make_helpers/toolchains/aarch32.mk
- make_helpers/toolchains/aarch64.mk
- make_helpers/toolchains/host.mk
- make_helpers/toolchains/rk3399-m0.mk
+ make_helpers/toolchains/*
  make_helpers/utilities.mk
+ plat/allwinner/common/allwinner-common.mk
+ plat/allwinner/common/include/mentor_i2c_plat.h
+ plat/allwinner/common/include/plat_macros.S
+ plat/allwinner/common/include/platform_def.h
+ plat/allwinner/common/include/sunxi_cpucfg_ncat.h
+ plat/allwinner/common/include/sunxi_def.h
+ plat/allwinner/common/include/sunxi_private.h
+ plat/allwinner/common/plat_helpers.S
+ plat/allwinner/common/sunxi_bl31_setup.c
+ plat/allwinner/common/sunxi_common.c
+ plat/allwinner/common/sunxi_cpu_ops.c
+ plat/allwinner/common/sunxi_native_pm.c
+ plat/allwinner/common/sunxi_pm.c
+ plat/allwinner/common/sunxi_prepare_dtb.c
+ plat/allwinner/common/sunxi_security.c
+ plat/allwinner/common/sunxi_topology.c
+ plat/allwinner/sun50i_h616/*
  plat/common/aarch64/crash_console_helpers.S
  plat/common/aarch64/plat_common.c
  plat/common/aarch64/platform_helpers.S
  plat/common/aarch64/platform_mp_stack.S
  plat/common/plat_bl_common.c
+ plat/common/plat_gicv2.c
  plat/common/plat_gicv3.c
  plat/common/plat_log_common.c
  plat/common/plat_psci_common.c
  plat/rockchip/common/aarch64/plat_helpers.S
  plat/rockchip/common/aarch64/platform_common.c
  plat/rockchip/common/bl31_plat_setup.c
- plat/rockchip/common/drivers/parameter/ddr_parameter.c
- plat/rockchip/common/drivers/parameter/ddr_parameter.h
- plat/rockchip/common/drivers/pmu/pmu_com.h
+ plat/rockchip/common/drivers/*
  plat/rockchip/common/include/plat_macros.S
  plat/rockchip/common/include/plat_params.h
  plat/rockchip/common/include/plat_private.h
@@ -364,8 +356,7 @@ Files-Included:
  plat/rockchip/common/params_setup.c
  plat/rockchip/common/plat_pm.c
  plat/rockchip/common/plat_topology.c
- plat/rockchip/common/pmusram/cpus_on_fixed_addr.S
- plat/rockchip/common/pmusram/cpus_on_fixed_addr.h
+ plat/rockchip/common/pmusram/*
  plat/rockchip/common/rockchip_gicv3.c
  plat/rockchip/common/rockchip_sip_svc.c
  plat/rockchip/common/scmi/scmi.c
@@ -373,30 +364,16 @@ Files-Included:
  plat/rockchip/common/scmi/scmi_clock.h
  plat/rockchip/common/scmi/scmi_rstd.c
  plat/rockchip/common/scmi/scmi_rstd.h
- plat/rockchip/rk3568/drivers/otp/otp.c
- plat/rockchip/rk3568/drivers/otp/otp.h
- plat/rockchip/rk3568/drivers/pmu/plat_pmu_macros.S
- plat/rockchip/rk3568/drivers/pmu/pmu.c
- plat/rockchip/rk3568/drivers/pmu/pmu.h
- plat/rockchip/rk3568/drivers/scmi/rk3568_clk.c
- plat/rockchip/rk3568/drivers/scmi/rk3568_clk.h
- plat/rockchip/rk3568/drivers/secure/secure.c
- plat/rockchip/rk3568/drivers/secure/secure.h
- plat/rockchip/rk3568/drivers/soc/soc.c
- plat/rockchip/rk3568/drivers/soc/soc.h
- plat/rockchip/rk3568/include/plat.ld.S
- plat/rockchip/rk3568/include/plat_sip_calls.h
- plat/rockchip/rk3568/include/platform_def.h
- plat/rockchip/rk3568/plat_sip_calls.c
- plat/rockchip/rk3568/platform.mk
- plat/rockchip/rk3568/rk3568_def.h
- services/arm_arch_svc/arm_arch_svc_setup.c
+ plat/rockchip/rk3568/*
+ services/arm_arch_svc/*
  services/std_svc/std_svc_setup.c
 
 Files: *
 Copyright: 2012-2021 Roberto E. Vargas Caballero
  2013-2026 Arm Limited and Contributors
  2016-2026 Arm Limited
+ 2018 Icenowy Zheng
+ 2018 Marvell International Ltd.
  2019-2022 Linaro Limited
  2020 Broadcom
  2020-2024 NVIDIA Corporation
@@ -413,7 +390,7 @@ License: BSD-3-Clause
 Files: include/lib/libc/aarch64/float.h
  include/lib/libc/sys/cdefs.h
 Copyright: 1989, 1991, 1993 The Regents of the University of California
-License: BSD-3-Clause
+License: LicenseRef-BSD-3-Clause-UC
 
 Files: include/lib/libc/errno.h
  lib/libc/strchr.c
@@ -422,7 +399,7 @@ Files: include/lib/libc/errno.h
 Copyright: 1982, 1986, 1989-1990, 1993 The Regents of the University of California
  2018-2025 Arm Limited and Contributors
  UNIX System Laboratories, Inc.
-License: BSD-3-Clause
+License: LicenseRef-BSD-3-Clause-UC AND BSD-3-Clause
 
 Files: lib/libc/strnlen.c
 Copyright: 2009 David Schultz <das@FreeBSD.org>
@@ -468,24 +445,24 @@ Files: lib/libc/strtol.c
 Copyright: 1990, 1993 The Regents of the University of California
  2011 The FreeBSD Foundation
  2021, 2025 Arm Limited and Contributors
-License: BSD-3-Clause
+License: LicenseRef-BSD-3-Clause-UC AND BSD-3-Clause
 
 Files: lib/libc/strtoll.c
  lib/libc/strtoull.c
 Copyright: 1992-1993 The Regents of the University of California
  2011 The FreeBSD Foundation
  2021, 2025 Arm Limited and Contributors
-License: BSD-3-Clause
+License: LicenseRef-BSD-3-Clause-UC AND BSD-3-Clause
 
 Files: lib/libc/qsort.c
 Copyright: 1992-1993 The Regents of the University of California
  2025 Arm Limited and Contributors
-License: BSD-3-Clause
+License: LicenseRef-BSD-3-Clause-UC AND BSD-3-Clause
 
 Files: lib/libc/strrchr.c
 Copyright: 1988, 1993 The Regents of the University of California
  2018, 2025 Arm Limited and Contributors
-License: BSD-3-Clause
+License: LicenseRef-BSD-3-Clause-UC AND BSD-3-Clause
 
 Files: lib/libc/strtok.c
 Copyright: 1988, 1993 The Regents of the University of California
@@ -538,6 +515,31 @@ License: BSD-3-Clause
  ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
  (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
  SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+
+License: LicenseRef-BSD-3-Clause-UC
+ Redistribution and use in source and binary forms, with or without
+ modification, are permitted provided that the following conditions
+ are met:
+ 1. Redistributions of source code must retain the above copyright
+    notice, this list of conditions and the following disclaimer.
+ 2. Redistributions in binary form must reproduce the above copyright
+    notice, this list of conditions and the following disclaimer in the
+    documentation and/or other materials provided with the distribution.
+ 3. Neither the name of the University nor the names of its contributors
+    may be used to endorse or promote products derived from this software
+    without specific prior written permission.
+ .
+ THIS SOFTWARE IS PROVIDED BY THE REGENTS AND CONTRIBUTORS ``AS IS'' AND
+ ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE
+ IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE
+ ARE DISCLAIMED.  IN NO EVENT SHALL THE REGENTS OR CONTRIBUTORS BE LIABLE
+ FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL
+ DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS
+ OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION)
+ HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT
+ LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY
+ OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF
+ SUCH DAMAGE.
 
 License: LicenseRef-BSD-3-Clause-Softweyr
  Redistribution and use in source and binary forms, with or without
